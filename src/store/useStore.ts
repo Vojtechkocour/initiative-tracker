@@ -16,8 +16,9 @@ type Actions = {
   removePlayer: (campaignId: string, playerId: string) => void
   createFight: (campaignId: string, name: string) => void
   assignPlayers: (fightId: string, playerIds: string[]) => void
-  addMonster: (fightId: string, data: { name: string; maxHp: number; ac: number }) => void
+  addMonster: (fightId: string, data: { name: string; maxHp: number; ac: number; initiative?: number }) => void
   removeParticipant: (fightId: string, participantId: string) => void
+  updateParticipant: (fightId: string, participantId: string, updates: Partial<Pick<Participant, 'name' | 'ac' | 'maxHp' | 'initiative'>>) => void
   setInitiative: (fightId: string, participantId: string, initiative: number) => void
   startFight: (fightId: string) => void
   adjustHp: (fightId: string, participantId: string, delta: number) => void
@@ -95,26 +96,53 @@ export const useStore = create<State & Actions>()(
         }),
 
       addMonster: (fightId, data) =>
+        set((s) => {
+          const fight = s.fights.find((f) => f.id === fightId)
+          if (!fight) return s
+          const newMonster: Participant = {
+            id: crypto.randomUUID(),
+            name: data.name,
+            type: 'monster',
+            initiative: data.initiative ?? 0,
+            maxHp: data.maxHp,
+            currentHp: data.maxHp,
+            ac: data.ac,
+            isDead: false,
+          }
+          if (fight.status === 'running') {
+            const currentParticipant = fight.participants.filter((p) => !p.isDead)[fight.currentTurn]
+            const alive = sortByInitiative([...fight.participants.filter((p) => !p.isDead), newMonster])
+            const dead = fight.participants.filter((p) => p.isDead)
+            const newCurrentTurn = currentParticipant
+              ? Math.max(0, alive.findIndex((p) => p.id === currentParticipant.id))
+              : 0
+            return {
+              fights: s.fights.map((f) =>
+                f.id === fightId ? { ...f, participants: [...alive, ...dead], currentTurn: newCurrentTurn } : f
+              ),
+            }
+          }
+          return {
+            fights: s.fights.map((f) =>
+              f.id === fightId ? { ...f, participants: [...f.participants, newMonster] } : f
+            ),
+          }
+        }),
+
+      updateParticipant: (fightId, participantId, updates) =>
         set((s) => ({
           fights: s.fights.map((f) =>
-            f.id === fightId
-              ? {
-                  ...f,
-                  participants: [
-                    ...f.participants,
-                    {
-                      id: crypto.randomUUID(),
-                      name: data.name,
-                      type: 'monster',
-                      initiative: 0,
-                      maxHp: data.maxHp,
-                      currentHp: data.maxHp,
-                      ac: data.ac,
-                      isDead: false,
-                    },
-                  ],
+            f.id !== fightId ? f : {
+              ...f,
+              participants: f.participants.map((p) => {
+                if (p.id !== participantId) return p
+                const updated = { ...p, ...updates }
+                if (updates.maxHp !== undefined && updated.currentHp !== undefined && updated.maxHp !== undefined) {
+                  updated.currentHp = Math.min(updated.currentHp, updated.maxHp)
                 }
-              : f
+                return updated
+              }),
+            }
           ),
         })),
 
