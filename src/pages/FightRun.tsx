@@ -6,7 +6,7 @@ import { HpTracker } from '../components/HpTracker'
 export function FightRun() {
   const { id: campaignId, fightId } = useParams<{ id: string; fightId: string }>()
   const navigate = useNavigate()
-  const { fights, nextTurn, endFight, adjustHp } = useStore()
+  const { fights, nextTurn, previousTurn, endFight, adjustHp } = useStore()
 
   const fight = fights.find((f) => f.id === fightId)
 
@@ -122,12 +122,21 @@ export function FightRun() {
       </div>
 
       {fight.status === 'running' && (
-        <button
-          onClick={() => nextTurn(fight.id)}
-          className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700"
-        >
-          Další tah →
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={() => previousTurn(fight.id)}
+            disabled={fight.currentTurn === 0 && fight.round === 1}
+            className="flex-1 border-2 border-gray-300 text-gray-600 px-6 py-3 rounded-lg text-lg font-semibold hover:bg-gray-50 disabled:opacity-30"
+          >
+            ← Zpět
+          </button>
+          <button
+            onClick={() => nextTurn(fight.id)}
+            className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700"
+          >
+            Další tah →
+          </button>
+        </div>
       )}
     </div>
   )

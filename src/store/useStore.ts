@@ -22,6 +22,7 @@ type Actions = {
   startFight: (fightId: string) => void
   adjustHp: (fightId: string, participantId: string, delta: number) => void
   nextTurn: (fightId: string) => void
+  previousTurn: (fightId: string) => void
   endFight: (fightId: string) => void
 }
 
@@ -186,6 +187,27 @@ export const useStore = create<State & Actions>()(
                     ...f,
                     currentTurn: isNewRound ? 0 : next,
                     round: isNewRound ? f.round + 1 : f.round,
+                  }
+                : f
+            ),
+          }
+        }),
+
+      previousTurn: (fightId) =>
+        set((s) => {
+          const fight = s.fights.find((f) => f.id === fightId)
+          if (!fight) return s
+          const aliveCount = fight.participants.filter((p) => !p.isDead).length
+          if (aliveCount === 0 || (fight.currentTurn === 0 && fight.round === 1)) return s
+          const prev = fight.currentTurn - 1
+          const isNewRound = prev < 0
+          return {
+            fights: s.fights.map((f) =>
+              f.id === fightId
+                ? {
+                    ...f,
+                    currentTurn: isNewRound ? aliveCount - 1 : prev,
+                    round: isNewRound ? f.round - 1 : f.round,
                   }
                 : f
             ),
