@@ -1,5 +1,5 @@
 // src/pages/FightSetup.tsx
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 
@@ -24,10 +24,13 @@ export function FightSetup() {
     )
   }
 
-  if (fight.status !== 'setup') {
-    navigate(`/campaign/${campaignId}/fight/${fightId}/run`)
-    return null
-  }
+  useEffect(() => {
+    if (fight && fight.status !== 'setup') {
+      navigate(`/campaign/${campaignId}/fight/${fightId}/run`, { replace: true })
+    }
+  }, [fight, campaignId, fightId, navigate])
+
+  if (fight.status !== 'setup') return null
 
   const selectedPlayerIds = fight.participants
     .filter((p) => p.type === 'player')

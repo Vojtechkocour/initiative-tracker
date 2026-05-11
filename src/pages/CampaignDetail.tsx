@@ -52,7 +52,7 @@ export function CampaignDetail() {
   }
 
   const getFightPath = (fight: { id: string; status: string }) =>
-    `/campaign/${campaign.id}/fight/${fight.id}/${fight.status === 'running' ? 'run' : 'setup'}`
+    `/campaign/${campaign.id}/fight/${fight.id}/${fight.status === 'setup' ? 'setup' : 'run'}`
 
   return (
     <div className="max-w-2xl mx-auto p-6">
