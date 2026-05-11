@@ -160,7 +160,7 @@ export const useStore = create<State & Actions>()(
           fights: s.fights.map((f) => {
             if (f.id !== fightId) return f
             const participants = f.participants.map((p) => {
-              if (p.id !== participantId || p.type !== 'monster') return p
+              if (p.id !== participantId || p.maxHp == null) return p
               const newHp = Math.max(0, Math.min(p.maxHp!, (p.currentHp ?? 0) + delta))
               return { ...p, currentHp: newHp, isDead: newHp === 0 }
             })
