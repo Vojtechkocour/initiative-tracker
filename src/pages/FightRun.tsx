@@ -1,5 +1,5 @@
 // src/pages/FightRun.tsx
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 import { HpTracker } from '../components/HpTracker'
 
@@ -20,9 +20,7 @@ export function FightRun() {
   }
 
   if (fight.status === 'setup') {
-    // Let FightSetup handle the redirect — just render nothing here
-    navigate(`/campaign/${campaignId}/fight/${fightId}/setup`, { replace: true })
-    return null
+    return <Navigate to={`/campaign/${campaignId}/fight/${fightId}/setup`} replace />
   }
 
   const alive = fight.participants.filter((p) => !p.isDead)

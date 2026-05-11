@@ -60,13 +60,15 @@ export function HpTracker({ currentHp, maxHp, onAdjust }: Props) {
         />
         <button
           onClick={handleSubtract}
-          className="bg-red-100 text-red-700 px-2 py-1 rounded text-sm hover:bg-red-200"
+          disabled={parsed <= 0}
+          className="bg-red-100 text-red-700 px-2 py-1 rounded text-sm hover:bg-red-200 disabled:opacity-40"
         >
           Odečíst
         </button>
         <button
           onClick={handleAdd}
-          className="bg-green-100 text-green-700 px-2 py-1 rounded text-sm hover:bg-green-200"
+          disabled={parsed <= 0}
+          className="bg-green-100 text-green-700 px-2 py-1 rounded text-sm hover:bg-green-200 disabled:opacity-40"
         >
           Přičíst
         </button>
