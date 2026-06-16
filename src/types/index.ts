@@ -13,6 +13,8 @@ export type Participant = {
   currentHp?: number
   ac?: number
   isDead?: boolean
+  buff?: string
+  debuff?: string
 }
 
 export type Fight = {

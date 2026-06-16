@@ -239,6 +239,31 @@ export function FightRun() {
                     </div>
                   </div>
 
+                  {fight.status === 'running' && !participant.isDead && (
+                    <div className="mt-2 flex gap-3 flex-wrap">
+                      <div className="flex items-center gap-1 flex-1 min-w-32">
+                        <span className="text-xs text-green-600 font-medium w-12 shrink-0">Buff:</span>
+                        <input
+                          type="text"
+                          value={participant.buff ?? ''}
+                          onChange={(e) => updateParticipant(fight.id, participant.id, { buff: e.target.value })}
+                          placeholder="—"
+                          className="border rounded px-2 py-0.5 text-xs flex-1 min-w-0 text-green-700 bg-green-50 border-green-200 placeholder-gray-300"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1 flex-1 min-w-32">
+                        <span className="text-xs text-red-600 font-medium w-12 shrink-0">Debuff:</span>
+                        <input
+                          type="text"
+                          value={participant.debuff ?? ''}
+                          onChange={(e) => updateParticipant(fight.id, participant.id, { debuff: e.target.value })}
+                          placeholder="—"
+                          className="border rounded px-2 py-0.5 text-xs flex-1 min-w-0 text-red-700 bg-red-50 border-red-200 placeholder-gray-300"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {participant.type === 'monster' && !participant.isDead && fight.status === 'running' && (
                     <div className="mt-3 pt-3 border-t">
                       <HpTracker
